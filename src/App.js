@@ -15,12 +15,13 @@ const catColor = (name) => CATS.find(c => c.name === name)?.color ?? '#999'
 const css = `
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: 'Noto Sans KR', -apple-system, sans-serif;
-         background: #e8e8e8; display: flex; justify-content: center;
-         align-items: center; min-height: 100vh; }
-  .phone { width: 390px; min-height: 844px; background: #fff;
-           border-radius: 44px; overflow: hidden; position: relative;
-           box-shadow: 0 0 0 12px #1a1a1a, 0 0 0 14px #333, 0 32px 80px rgba(0,0,0,.25); }
-  .screen { width: 100%; display: flex; flex-direction: column; min-height: 844px; }
+         background: #f0f2f5; /* PC에서 볼 때 배경을 부드러운 회색으로 변경 */ }
+  
+  /* 아이폰 테두리 및 그림자 완벽 제거, 반응형(가운데 정렬) 적용 */
+  .phone { width: 100%; max-width: 480px; min-height: 100vh; background: #fff;
+           margin: 0 auto; position: relative; overflow-x: hidden; }
+  .screen { width: 100%; display: flex; flex-direction: column; min-height: 100vh; }
+  
   /* 공통 */
   .flbl { font-size: 11px; font-weight: 600; color: #929292; margin-bottom: 6px; letter-spacing: .03em; }
   .finp { width: 100%; height: 48px; border: 1.5px solid #ddd; border-radius: 10px;
@@ -34,6 +35,7 @@ const css = `
   .btn-p:hover { background: #e00b41; }
   .btn-p:disabled { background: #ffd1da; cursor: default; }
   .err { font-size: 11px; color: #ff385c; margin: -10px 0 10px; min-height: 16px; }
+  
   /* 로그인/회원가입 */
   .auth-wrap { padding: 0 22px; flex: 1; overflow-y: auto; }
   .logo-wrap { display: flex; flex-direction: column; align-items: center; padding: 36px 0 36px; }
@@ -48,6 +50,7 @@ const css = `
   .dvd::before,.dvd::after { content:''; flex:1; height:1px; background:#eee; }
   .link-row { text-align: center; font-size: 13px; color: #929292; }
   .link-row span { color: #ff385c; font-weight: 600; cursor: pointer; }
+  
   /* 게시판 */
   .bhdr { background: #fff; padding: 0 18px; border-bottom: 1px solid #eee; flex-shrink: 0; }
   .bhdr-row { display: flex; align-items: center; justify-content: space-between; height: 52px; }
@@ -66,12 +69,16 @@ const css = `
   .cat  { padding: 2px 8px; border-radius: 4px; font-size: 9px; font-weight: 700; color: #fff; }
   .ptitle { font-size: 14px; font-weight: 600; color: #222; line-height: 1.45; margin-bottom: 9px; }
   .pmeta { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #c0c0c0; }
-  .fab { position: fixed; bottom: 28px; right: calc(50% - 195px + 18px);
+  
+  /* 반응형 글쓰기 플로팅 버튼 */
+  .fab { position: fixed; bottom: 28px; 
+         right: calc(50% - min(50vw, 240px) + 18px);
          width: 52px; height: 52px; background: #ff385c; border-radius: 26px; border: none;
          color: #fff; font-size: 26px; cursor: pointer; display: flex; align-items: center;
          justify-content: center; box-shadow: 0 4px 16px rgba(255,56,92,.4);
          transition: transform .15s, background .15s; z-index: 10; }
   .fab:hover { background: #e00b41; transform: scale(1.05); }
+  
   /* 글 작성 */
   .whdr { display: flex; align-items: center; justify-content: space-between;
           padding: 0 16px; height: 52px; border-bottom: 1px solid #eee; background: #fff; }
@@ -99,6 +106,7 @@ const css = `
                 cursor: pointer; transition: background .15s; }
   .submit-btn:hover { background: #e00b41; }
   .submit-btn:disabled { background: #ffd1da; cursor: default; }
+  
   /* 상세 */
   .dhdr { display: flex; align-items: center; justify-content: space-between;
           padding: 0 16px; height: 52px; background: #fff; border-bottom: 1px solid #eee; }
@@ -123,8 +131,10 @@ const css = `
   .cname { font-size: 12px; font-weight: 600; color: #222; }
   .ctime { font-size: 10px; color: #c0c0c0; margin-left: 5px; }
   .ctxt { font-size: 12px; color: #3f3f3f; line-height: 1.55; margin-top: 3px; }
+  
+  /* 반응형 하단 댓글 입력창 */
   .cinbar { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-            width: 390px; height: 64px; background: #fff; border-top: 1px solid #eee;
+            width: 100%; max-width: 480px; height: 64px; background: #fff; border-top: 1px solid #eee;
             display: flex; align-items: center; padding: 0 14px; gap: 8px; z-index: 20; }
   .cinp { flex: 1; height: 38px; border: 1.5px solid #eee; border-radius: 19px;
           padding: 0 14px; font-size: 13px; font-family: inherit; color: #222;
@@ -134,10 +144,11 @@ const css = `
   .csend { height: 38px; padding: 0 16px; background: #ff385c; color: #fff; border: none;
            border-radius: 19px; font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer; }
   .csend:disabled { background: #ffd1da; cursor: default; }
-  /* 모달 */
+  
+  /* 반응형 모달(팝업) 화면 */
   .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.45);
               display: flex; align-items: flex-end; z-index: 100;
-              width: 390px; left: 50%; transform: translateX(-50%); }
+              width: 100%; max-width: 480px; left: 50%; transform: translateX(-50%); }
   .modal-sheet { background: #fff; border-radius: 20px 20px 0 0; padding: 24px 22px 36px; width: 100%; }
   .modal-title { font-size: 16px; font-weight: 700; color: #222; margin-bottom: 6px; }
   .modal-sub   { font-size: 13px; color: #929292; margin-bottom: 24px; }
@@ -146,6 +157,7 @@ const css = `
                border-radius: 10px; font-size: 15px; font-weight: 600; font-family: inherit; cursor: pointer; }
   .m-cancel  { width: 100%; height: 48px; background: #f7f7f7; color: #222; border: none;
                border-radius: 10px; font-size: 15px; font-weight: 500; font-family: inherit; cursor: pointer; }
+  
   /* 로딩 */
   .loading { display: flex; align-items: center; justify-content: center;
              height: 120px; color: #929292; font-size: 14px; }
